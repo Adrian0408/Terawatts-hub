@@ -3,6 +3,7 @@
 Tracker + public robot game for FRC Team 6904 Terawatts (Watts, Los Angeles). No build step, no server: plain HTML/JS that runs on GitHub Pages.
 
 - **Tracker** (`tracker/`): students, people, attendance, literacy events, grants, finances, game plays. Drop in a CSV, Excel file, JSON or pasted text and it detects the table, maps the columns, and imports it. Unknown data becomes a new custom table. Dashboard charts and a grant report generator are built in.
+- **Check-in** (`checkin/`): public clock-in/out page for students, mentors/volunteers and community guests. Hours and counts go straight into the Google Sheet.
 - **Terawatts Runner** (`game/`): three-lane robot runner. Logs each run by first name/nickname and team number or school.
 - **Backend** (`apps-script/Code.gs`): optional Google Sheet that keeps data shared across devices.
 
@@ -19,6 +20,6 @@ This repo is **public**. It contains code only.
 3. Optional: set up the Google Sheet sync in `docs/SETUP.md`.
 
 ## Tests
-`node tests/importer.test.js`
+`node tests/importer.test.js` and `node tests/codegs.test.js`
 
 See `docs/SETUP.md` for GitHub Pages and Google Sheet setup.

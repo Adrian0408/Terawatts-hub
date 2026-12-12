@@ -61,7 +61,7 @@
     var items = [{ id: "dashboard", t: "Dashboard", i: "D" }];
     var tabs = TW.TABLE_ORDER.map(function (n) { return { id: "t/" + n, t: TW.SCHEMAS[n].label, i: TW.SCHEMAS[n].icon, n: n }; });
     var custom = Object.keys(TW.store.raw().custom).map(function (n) { return { id: "t/" + n, t: UI.label(n), i: "#", n: n }; });
-    return { main: items, tabs: tabs, custom: custom, tools: [{ id: "receipts", t: "Receipts & Refunds", i: "$" }, { id: "import", t: "Import Data", i: "+" }, { id: "reports", t: "Grant Reports", i: "R" }, { id: "settings", t: "Settings & Sync", i: "*" }] };
+    return { main: items, tabs: tabs, custom: custom, tools: [{ id: "station", t: "Check-in Station", i: "Q" }, { id: "receipts", t: "Receipts & Refunds", i: "$" }, { id: "import", t: "Import Data", i: "+" }, { id: "reports", t: "Grant Reports", i: "R" }, { id: "settings", t: "Settings & Sync", i: "*" }] };
   }
 
   function renderNav(cur) {

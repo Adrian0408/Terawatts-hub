@@ -1,27 +1,43 @@
-# Setup
+# Setup (about 10 minutes)
 
-## 1. Publish on GitHub Pages
-1. Create a **public** repo (e.g. `terawatts-hub`) and push this folder to `main`.
-2. Repo Settings > Pages > Source: **GitHub Actions**. The included workflow deploys on every push.
-3. Your site: `https://<your-username>.github.io/terawatts-hub/`
-   - Tracker: `/tracker/`   Game: `/game/`
+## What you get
+- **Check-in page** (`/checkin/`, public): students, mentors/volunteers and community guests clock in and out. Hours land in your Google Sheet automatically.
+- **Hub** (`/tracker/`, team only): dashboard, hours, grants, community reach, receipts, QR poster, "here right now".
+- **Game** (`/game/`, public, separate).
 
-## 2. Google Sheet backend (so data is shared and plays from any phone are counted)
-1. Create a new Google Sheet named "Terawatts Hub Data". Keep it private.
-2. Extensions > Apps Script. Delete the sample code, paste `apps-script/Code.gs`, save.
-3. Select the function `setupTeamKey`, click Run, approve permissions. Open View > Logs and copy the **team key**.
-4. Deploy > New deployment > type **Web app**. Execute as: **Me**. Who has access: **Anyone**. Deploy and copy the Web app URL (starts with `https://script.google.com/`).
-5. Put the URL in `config.js` (`apiUrl`). This is safe to commit; it is not the key. Commit and push.
-6. On each mentor's device: Tracker > Settings. Paste the URL (if not already in config) and the **team key**. Click Test connection, then Sync now.
+## 1. Use the pre-built Google Sheet
+A sheet named **Terawatts Hub Data** with every tab and header already exists in the Google Drive that Claude was connected to. If that Drive is a school account (e.g. @usc.edu), school admins often block public web apps and ownership transfers. Safer: open the sheet, **File > Make a copy**, and do the copy from a **personal Gmail**. That Gmail becomes the owner and holds the data until you transfer it.
 
-How it stays safe: the key is checked server-side for pull/push. The game can only add a play row (validated, length limited) and read the top-10 leaderboard.
+## 2. Add the script
+1. In the sheet: **Extensions > Apps Script**. Delete the sample code, paste all of `apps-script/Code.gs`, click Save.
+2. Choose the function **setup** in the toolbar, click **Run**, approve permissions (Advanced > Go to project > Allow).
+3. **View > Logs**. Copy the **TEAM KEY** (private, for the Hub) and the **CHECK-IN CODE** (printed on the poster so only people at your meetings can check in).
+4. **Deploy > New deployment > Web app**. Execute as: **Me**. Who has access: **Anyone**. Deploy, then copy the URL that starts with `https://script.google.com/`.
 
-## 3. Using it
-- Import: drag in any file or paste text. Review the detected table and column mapping before importing.
-- Attendance rows count toward volunteer/community hours; Literacy rows feed the grant report.
-- Reports > pick a date range > copy/download the impact summary for grant applications.
-- Backups: Settings > Download backup. Store it somewhere private, not in the repo.
+## 3. Connect the site
+- Put the URL in `config.js` (`apiUrl`). It is not secret. Commit and push; the site redeploys itself.
+- In the Hub: **Settings** > paste the URL (if not in config) and the **team key** > Test connection > Sync now.
 
-## Notes
-- Rotating the key: run `setupTeamKey` again and update devices.
-- If you change `Code.gs`, redeploy (Deploy > Manage deployments > edit > New version).
+## 4. Print the poster
+Hub > **Check-in Station**. Type the check-in code, click Print poster. Put it by the door. For a tablet, open the check-in page, tick **Shared tablet**, and leave it on the stand.
+
+## How check-in works
+- **Clock in**: name (first + last initial), team or school, what they are doing. Timer starts.
+- **Clock out**: one tap. Hours are rounded to hundredths and saved with a running season total.
+- Forgot to clock out? At about 11:30 pm the script closes open sessions with an estimated 2 hours (change `AUTO_HOURS` in Script Properties) and marks them **Auto-closed** so you can fix them. Sessions longer than 12 hours are capped and flagged.
+- **Community guests** tap "Check in", choose how many people and how they heard about you. Counts only, no names. These feed the grant report.
+- No signal? It saves on the phone and syncs when back online.
+
+## Privacy
+- The repo is public and holds code only. Never commit rosters or exports.
+- The public pages can only add check-ins/plays and read the game leaderboard. Everything else needs the team key.
+- Keep the Sheet private. Share it with mentors only.
+- Change the check-in code any time: Project Settings > Script Properties > `CHECKIN_CODE`. Delete it to turn the code off.
+
+## Handing it to the team later
+1. Create a team Google account (or use a mentor's) and **Share > Transfer ownership** of the sheet.
+2. The new owner opens Extensions > Apps Script, runs **setup** once, and **Deploy > Manage deployments > edit > New version** (the web app runs as the owner).
+3. Update `apiUrl` in `config.js` if the URL changed.
+
+## Changing code later
+After editing `Code.gs`: Deploy > Manage deployments > pencil > Version: New version > Deploy.
