@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terawatts Hub</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side">
+    <div class="brand"><div class="bolt">T</div><div>Terawatts Hub<small>Team 6904 tracker</small></div></div>
+    <nav class="nav" id="nav"></nav>
+  </aside>
+  <main class="main">
+    <div class="top">
+      <button class="btn menu-btn" id="menuBtn">Menu</button>
+      <h1 id="title">Dashboard</h1>
+      <span class="sub" id="subtitle"></span>
+      <span class="sp"></span>
+      <span class="note" id="syncState"></span>
+      <button class="btn" id="syncBtn">Sync</button>
+    </div>
+    <div id="view"></div>
+  </main>
+</div>
+<script src="../vendor/xlsx.full.min.js"></script>
+<script src="../vendor/chart.umd.min.js"></script>
+<script src="../config.js"></script>
+<script src="../shared/schema.js"></script>
+<script src="../shared/store.js"></script>
+<script src="../shared/api.js"></script>
+<script src="importer.js"></script>
+<script src="app.js"></script>
+<script src="views.js"></script>
+<script src="import-ui.js"></script>
+<script src="receipts-ui.js"></script>
+<script>TW.ui.start();</script>
+</body>
+</html>

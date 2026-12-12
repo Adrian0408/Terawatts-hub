@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Terawatts Runner</title>
+<style>
+  :root { --accent:#ffc933; --ink:#1a1400; --bg:#060b17; --panel:#0e1a33ee; --line:#2a3d68; --text:#eef3ff; --muted:#93a5c9; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--text); font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; overflow:hidden; overscroll-behavior:none; }
+  #wrap { position:relative; height:100%; max-width:520px; margin:0 auto; background:#000; touch-action:none; }
+  canvas { display:block; width:100%; height:100%; touch-action:none; }
+  .ov { position:absolute; inset:0; display:none; align-items:center; justify-content:center; padding:18px; background:rgba(3,7,16,.62); backdrop-filter:blur(3px); overflow:auto; }
+  .ov.on { display:flex; }
+  .card { width:100%; max-width:380px; background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:20px; box-shadow:0 20px 60px #000a; }
+  h1 { margin:0 0 2px; font-size:26px; letter-spacing:.01em; }
+  h1 span { color:var(--accent); }
+  .sub { color:var(--muted); margin:0 0 14px; font-size:13px; }
+  label { display:block; font-size:12px; color:var(--muted); margin:10px 0 4px; }
+  input { width:100%; padding:11px 12px; border-radius:10px; border:1px solid var(--line); background:#081022; color:var(--text); font:inherit; }
+  .btn { width:100%; margin-top:14px; padding:13px; border:0; border-radius:12px; font:inherit; font-weight:800; background:var(--accent); color:var(--ink); cursor:pointer; letter-spacing:.02em; }
+  .btn.alt { background:#18284a; color:var(--text); font-weight:600; margin-top:8px; border:1px solid var(--line); }
+  .row { display:flex; gap:8px; }
+  .row .btn { margin-top:8px; }
+  .fine { font-size:11px; color:var(--muted); margin-top:10px; }
+  .how { font-size:12.5px; color:var(--muted); margin:10px 0 0; }
+  .how b { color:var(--text); }
+  .stat { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #1d2c4d; }
+  .stat b { color:var(--accent); }
+  .fact { margin:12px 0 0; padding:10px 12px; border-radius:10px; background:#0a1630; border:1px solid var(--line); font-size:13px; }
+  .fact i { color:var(--accent); font-style:normal; font-weight:700; display:block; font-size:11px; letter-spacing:.08em; text-transform:uppercase; margin-bottom:2px; }
+  ol.lb { margin:8px 0 0; padding:0; list-style:none; }
+  ol.lb li { display:flex; gap:8px; padding:6px 0; border-bottom:1px solid #1d2c4d; }
+  ol.lb li .n { width:20px; color:var(--muted); }
+  ol.lb li .t { color:var(--muted); font-size:12px; margin-left:4px; }
+  ol.lb li .s { margin-left:auto; font-weight:800; color:var(--accent); }
+  #mute { position:absolute; top:10px; right:10px; width:38px; height:38px; border-radius:10px; border:1px solid var(--line); background:#0b1530cc; color:var(--text); font-size:13px; cursor:pointer; z-index:3; }
+  #home { position:absolute; top:10px; left:10px; padding:0 10px; height:38px; display:flex; align-items:center; border-radius:10px; border:1px solid var(--line); background:#0b1530cc; color:var(--text); font-size:12px; text-decoration:none; z-index:3; }
+  .err { color:#ff9c9c; font-size:12px; min-height:16px; margin-top:6px; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="c"></canvas>
+  <a id="home" href="../index.html">Hub</a>
+  <button id="mute" title="Sound on/off">Snd</button>
+
+  <div class="ov on" id="ovStart">
+    <div class="card">
+      <h1>Terawatts <span>Runner</span></h1>
+      <p class="sub">Drive the robot. Dodge the field hazards. Grab gears.</p>
+      <label for="pName">Your first name or nickname</label>
+      <input id="pName" maxlength="20" autocomplete="off" placeholder="Maya">
+      <label for="pTeam">Team number or school</label>
+      <input id="pTeam" maxlength="24" autocomplete="off" placeholder="6904, or your school">
+      <div class="err" id="err"></div>
+      <button class="btn" id="goBtn">PLAY</button>
+      <div class="row"><button class="btn alt" id="lbBtn">Leaderboard</button></div>
+      <p class="how"><b>Arrow keys / WASD</b> or <b>swipe</b>: left and right change lanes, up jumps the low barriers, down slides under the beams. Crates block the lane. Your bumper takes one hit.</p>
+      <p class="fine" id="plays"></p>
+      <p class="fine">We save your name, team, and score so the team can count how many people tried the game. Please don't use your full name or any personal info.</p>
+    </div>
+  </div>
+
+  <div class="ov" id="ovDead">
+    <div class="card">
+      <h1 id="dTitle">Run over</h1>
+      <p class="sub" id="dWho"></p>
+      <div class="stat"><span>Score</span><b id="dScore">0</b></div>
+      <div class="stat"><span>Best</span><b id="dBest">0</b></div>
+      <div class="stat"><span>Distance</span><b id="dDist">0</b></div>
+      <div class="stat"><span>Gears</span><b id="dGears">0</b></div>
+      <div class="fact"><i>Robot fact</i><span id="dFact"></span></div>
+      <button class="btn" id="againBtn">PLAY AGAIN</button>
+      <div class="row"><button class="btn alt" id="lb2Btn">Leaderboard</button><button class="btn alt" id="whoBtn">Change player</button></div>
+    </div>
+  </div>
+
+  <div class="ov" id="ovLb">
+    <div class="card">
+      <h1>Leaderboard</h1>
+      <p class="sub" id="lbSub"></p>
+      <ol class="lb" id="lbList"></ol>
+      <button class="btn alt" id="lbClose">Back</button>
+    </div>
+  </div>
+</div>
+<script src="../config.js"></script>
+<script src="../shared/schema.js"></script>
+<script src="../shared/store.js"></script>
+<script src="../shared/api.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

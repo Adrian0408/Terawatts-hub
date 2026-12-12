@@ -1,0 +1,8 @@
+# Never commit student data or keys
+*.xlsx
+*.csv
+*.zip
+backup*.json
+tw-backup*.json
+.env
+node_modules/
